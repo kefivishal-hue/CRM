@@ -1,0 +1,693 @@
+
+<h2 class="sr-only">Agency CRM — client management with platform selection, POC details, joining date and billing cycle</h2>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-sans)}
+.wrap{padding:1rem 0;font-size:13px}
+.topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.25rem;flex-wrap:wrap;gap:8px}
+.topbar h1{font-size:18px;font-weight:500;color:var(--color-text-primary);display:flex;align-items:center;gap:8px}
+.role-pill{font-size:11px;padding:3px 9px;border-radius:99px;font-weight:500;cursor:pointer}
+.role-admin{background:#EEEDFE;color:#3C3489;border:0.5px solid #AFA9EC}
+.role-user{background:var(--color-background-secondary);color:var(--color-text-secondary);border:0.5px solid var(--color-border-tertiary)}
+.nav{display:flex;gap:3px;background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:3px;flex-wrap:wrap}
+.nav button{background:none;border:none;padding:5px 11px;border-radius:6px;font-size:12px;color:var(--color-text-secondary);cursor:pointer;transition:all 0.15s;display:flex;align-items:center;gap:4px}
+.nav button.active{background:var(--color-background-primary);color:var(--color-text-primary);font-weight:500;border:0.5px solid var(--color-border-tertiary)}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:1.25rem}
+.stat{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:12px 14px}
+.stat .lbl{font-size:11px;color:var(--color-text-secondary);margin-bottom:4px}
+.stat .val{font-size:19px;font-weight:500;color:var(--color-text-primary)}
+.stat .sub{font-size:10px;color:var(--color-text-tertiary);margin-top:2px}
+.toolbar{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
+.toolbar input,.toolbar select{font-size:12px;padding:6px 9px;border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);background:var(--color-background-primary);color:var(--color-text-primary)}
+.toolbar input{flex:1;min-width:120px}
+.btn{background:none;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);padding:6px 12px;font-size:12px;cursor:pointer;color:var(--color-text-primary);transition:all 0.15s;white-space:nowrap;display:inline-flex;align-items:center;gap:5px}
+.btn:hover{background:var(--color-background-secondary)}
+.btn.primary{background:var(--color-text-primary);color:var(--color-background-primary);border-color:var(--color-text-primary)}
+.btn.primary:hover{opacity:0.82}
+.btn.sm{padding:3px 8px;font-size:11px}
+.btn.danger{color:var(--color-text-danger);border-color:var(--color-border-danger)}
+.view-toggle{display:flex;gap:3px;background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:3px}
+.view-toggle button{background:none;border:none;padding:4px 8px;border-radius:5px;cursor:pointer;color:var(--color-text-secondary);font-size:13px}
+.view-toggle button.active{background:var(--color-background-primary);color:var(--color-text-primary);border:0.5px solid var(--color-border-tertiary)}
+.plat-tag{display:inline-flex;align-items:center;gap:3px;padding:2px 7px;border-radius:99px;font-size:10px;font-weight:500;white-space:nowrap}
+.plat-google{background:#E6F1FB;color:#0C447C}
+.plat-meta{background:#EEEDFE;color:#3C3489}
+.plat-both{background:#EAF3DE;color:#27500A}
+.badge{display:inline-flex;align-items:center;padding:2px 7px;border-radius:99px;font-size:10px;font-weight:500}
+.b-lead{background:#E6F1FB;color:#0C447C}.b-active{background:#EAF3DE;color:#27500A}
+.b-proposal{background:#FAEEDA;color:#633806}.b-churned{background:#FCEBEB;color:#791F1F}.b-closed{background:#EEEDFE;color:#3C3489}
+.bill-tag{display:inline-flex;padding:2px 7px;border-radius:99px;font-size:10px;font-weight:500}
+.bill-monthly{background:#FAEEDA;color:#633806}
+.bill-quarterly{background:#E6F1FB;color:#0C447C}
+.bill-annual{background:#EAF3DE;color:#27500A}
+.av{width:28px;height:28px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:10px;font-weight:500;flex-shrink:0}
+.av-b{background:#E6F1FB;color:#185FA5}.av-t{background:#E1F5EE;color:#0F6E56}
+.av-c{background:#FAECE7;color:#993C1D}.av-p{background:#EEEDFE;color:#3C3489}.av-a{background:#FAEEDA;color:#854F0B}
+.nc{display:flex;align-items:center;gap:8px}
+.nc .sub{font-size:10px;color:var(--color-text-secondary);margin-top:1px}
+.locked{display:inline-flex;align-items:center;gap:3px;font-size:11px;color:var(--color-text-tertiary);background:var(--color-background-secondary);padding:2px 7px;border-radius:99px;border:0.5px solid var(--color-border-tertiary)}
+table{width:100%;border-collapse:collapse;table-layout:fixed}
+th{text-align:left;font-weight:500;font-size:10px;color:var(--color-text-secondary);text-transform:uppercase;letter-spacing:0.06em;padding:7px 10px;border-bottom:0.5px solid var(--color-border-tertiary)}
+td{padding:8px 10px;border-bottom:0.5px solid var(--color-border-tertiary);color:var(--color-text-primary);vertical-align:middle;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+tr:hover td{background:var(--color-background-secondary)}
+.cards-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px}
+.client-card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:14px;cursor:default}
+.client-card:hover{border-color:var(--color-border-secondary)}
+.card-top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:10px}
+.card-name{font-size:13px;font-weight:500;color:var(--color-text-primary);margin-bottom:2px}
+.card-svc{font-size:11px;color:var(--color-text-secondary)}
+.card-divider{border:none;border-top:0.5px solid var(--color-border-tertiary);margin:10px 0}
+.card-row{display:flex;align-items:flex-start;gap:6px;margin-bottom:7px;font-size:11px;color:var(--color-text-secondary)}
+.card-row i{font-size:13px;flex-shrink:0;margin-top:0px}
+.card-row-val{color:var(--color-text-primary);flex:1}
+.card-actions{display:flex;gap:5px;margin-top:10px;padding-top:10px;border-top:0.5px solid var(--color-border-tertiary)}
+.poc-chip{display:inline-flex;align-items:center;gap:5px;background:var(--color-background-secondary);border:0.5px solid var(--color-border-tertiary);border-radius:99px;padding:3px 9px 3px 4px;font-size:11px;color:var(--color-text-primary)}
+.poc-av{width:18px;height:18px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:8px;font-weight:500;background:#E6F1FB;color:#185FA5;flex-shrink:0}
+.modal-wrap{background:rgba(0,0,0,0.3);display:flex;align-items:flex-start;justify-content:center;padding:2rem 1rem;min-height:520px}
+.modal{background:var(--color-background-primary);border-radius:var(--border-radius-lg);border:0.5px solid var(--color-border-tertiary);padding:1.25rem;width:440px;max-width:100%}
+.modal h2{font-size:15px;font-weight:500;margin-bottom:1rem;color:var(--color-text-primary)}
+.fr{margin-bottom:10px}
+.fr label{display:block;font-size:11px;color:var(--color-text-secondary);margin-bottom:3px;font-weight:500}
+.fr input,.fr select,.fr textarea{width:100%;font-size:12px;padding:7px 9px;border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);background:var(--color-background-primary);color:var(--color-text-primary)}
+.fr textarea{resize:vertical;min-height:48px}
+.fr-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.plat-btns{display:flex;gap:6px;flex-wrap:wrap}
+.plat-btn{padding:5px 12px;border-radius:99px;border:0.5px solid var(--color-border-secondary);font-size:11px;cursor:pointer;background:var(--color-background-secondary);color:var(--color-text-secondary);transition:all 0.15s;font-weight:500}
+.plat-btn.sel-google{background:#E6F1FB;color:#0C447C;border-color:#85B7EB}
+.plat-btn.sel-meta{background:#EEEDFE;color:#3C3489;border-color:#AFA9EC}
+.plat-btn.sel-both{background:#EAF3DE;color:#27500A;border-color:#97C459}
+.admin-badge{background:#EEEDFE;color:#3C3489;font-size:10px;padding:1px 6px;border-radius:99px;margin-left:4px;font-weight:500}
+.mf{display:flex;justify-content:flex-end;gap:6px;margin-top:12px;padding-top:12px;border-top:0.5px solid var(--color-border-tertiary)}
+.section{display:none}.section.active{display:block}
+.empty{text-align:center;padding:2rem;color:var(--color-text-tertiary);font-size:12px}
+.pin-screen{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:3rem 1rem;gap:16px;min-height:300px}
+.pin-box{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:1.5rem 2rem;width:280px;text-align:center}
+.pin-box h2{font-size:14px;font-weight:500;margin-bottom:4px;color:var(--color-text-primary)}
+.pin-box p{font-size:11px;color:var(--color-text-secondary);margin-bottom:14px}
+.pin-dots{display:flex;justify-content:center;gap:10px;margin-bottom:14px}
+.pd{width:11px;height:11px;border-radius:50%;border:1.5px solid var(--color-border-secondary);background:transparent;transition:background 0.1s}
+.pd.f{background:var(--color-text-primary);border-color:var(--color-text-primary)}
+.pin-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.pk{background:var(--color-background-secondary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);padding:9px;font-size:15px;font-weight:500;cursor:pointer;color:var(--color-text-primary);text-align:center;transition:all 0.15s}
+.pk:hover{background:var(--color-background-primary);border-color:var(--color-border-secondary)}
+.pin-err{font-size:11px;color:var(--color-text-danger);margin-top:6px;min-height:14px}
+.acts{display:flex;flex-direction:column;gap:6px}
+.act{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);padding:10px;display:flex;gap:10px}
+.act-ic{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.ic-call{background:#E6F1FB;color:#185FA5}.ic-email{background:#EAF3DE;color:#3B6D11}
+.ic-meet{background:#EEEDFE;color:#3C3489}.ic-note{background:#FAEEDA;color:#854F0B}
+.rem-list{display:flex;flex-direction:column;gap:6px}
+.rem-item{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);padding:10px;display:flex;align-items:center;gap:10px}
+.rem-item.overdue{border-color:#F09595}.rem-item.today{border-color:#EF9F27}
+.pipe-wrap{overflow-x:auto}
+.pipeline{display:grid;grid-template-columns:repeat(5,180px);gap:8px;min-width:940px}
+.pipe-col{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:8px}
+.pipe-col h3{font-size:10px;font-weight:500;text-transform:uppercase;letter-spacing:0.06em;color:var(--color-text-secondary);margin-bottom:8px;display:flex;justify-content:space-between}
+.pipe-col h3 span{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:99px;padding:1px 7px;font-size:10px}
+.deal-card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);padding:9px;margin-bottom:6px;cursor:pointer;transition:border-color 0.15s}
+.deal-card:hover{border-color:var(--color-border-secondary)}
+.agrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.an-card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:14px}
+.an-card h3{font-size:11px;font-weight:500;color:var(--color-text-secondary);margin-bottom:12px;text-transform:uppercase;letter-spacing:0.05em}
+.chart-row{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.chart-row .lbl{font-size:11px;color:var(--color-text-secondary);width:90px;flex-shrink:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar-bg{flex:1;background:var(--color-background-secondary);border-radius:4px;height:12px;overflow:hidden}
+.bar-fill{height:100%;border-radius:4px}
+.chart-row .cv{font-size:11px;font-weight:500;color:var(--color-text-primary);width:70px;text-align:right;flex-shrink:0}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+</style>
+
+<div class="wrap">
+  <div class="topbar">
+    <div style="display:flex;align-items:center;gap:10px">
+      <h1><i class="ti ti-building-store" aria-hidden="true" style="font-size:17px"></i>Agency CRM</h1>
+      <span class="role-pill role-user" id="role-pill"><i class="ti ti-user" aria-hidden="true" style="font-size:11px"></i> User view</span>
+    </div>
+    <div class="nav" id="main-nav">
+      <button class="active" onclick="goTab('clients')"><i class="ti ti-users" aria-hidden="true" style="font-size:12px"></i>Clients</button>
+      <button onclick="goTab('pipeline')"><i class="ti ti-layout-kanban" aria-hidden="true" style="font-size:12px"></i>Pipeline</button>
+      <button onclick="goTab('activity')"><i class="ti ti-list" aria-hidden="true" style="font-size:12px"></i>Activity</button>
+      <button onclick="goTab('reminders')"><i class="ti ti-bell" aria-hidden="true" style="font-size:12px"></i>Reminders</button>
+      <button onclick="goTab('analytics')"><i class="ti ti-chart-bar" aria-hidden="true" style="font-size:12px"></i>Analytics</button>
+      <button onclick="goTab('admin')"><i class="ti ti-lock" aria-hidden="true" style="font-size:12px"></i>Admin</button>
+    </div>
+  </div>
+
+  <div class="stats" id="stats-bar"></div>
+  <div id="modal-area"></div>
+
+  <div id="sec-clients" class="section active">
+    <div class="toolbar">
+      <input type="text" id="s-q" placeholder="Search client, POC, email…" oninput="renderClients()">
+      <select id="s-st" onchange="renderClients()">
+        <option value="">All statuses</option>
+        <option>Lead</option><option>Active</option><option>Proposal</option><option>Closed</option><option>Churned</option>
+      </select>
+      <select id="s-plat" onchange="renderClients()">
+        <option value="">All platforms</option>
+        <option value="Google Ads">Google Ads</option>
+        <option value="Meta">Meta</option>
+        <option value="Both">Both</option>
+      </select>
+      <select id="s-bill" onchange="renderClients()">
+        <option value="">All billing</option>
+        <option>Monthly</option><option>Quarterly</option><option>Annual</option>
+      </select>
+      <div class="view-toggle">
+        <button class="active" id="vt-card" onclick="setView('card')" aria-label="Card view"><i class="ti ti-layout-grid" aria-hidden="true" style="font-size:14px"></i></button>
+        <button id="vt-table" onclick="setView('table')" aria-label="Table view"><i class="ti ti-table" aria-hidden="true" style="font-size:14px"></i></button>
+      </div>
+      <button class="btn primary" onclick="openModal('client')"><i class="ti ti-plus" aria-hidden="true"></i> Add client</button>
+    </div>
+    <div id="clients-card-view"></div>
+    <div id="clients-table-view" style="display:none;overflow-x:auto"></div>
+    <div id="clients-empty" class="empty" style="display:none"><i class="ti ti-inbox" style="font-size:22px;display:block;margin-bottom:6px" aria-hidden="true"></i>No clients found</div>
+  </div>
+
+  <div id="sec-pipeline" class="section">
+    <div class="toolbar" style="justify-content:flex-end">
+      <button class="btn primary" onclick="openModal('deal')"><i class="ti ti-plus" aria-hidden="true"></i> Add deal</button>
+    </div>
+    <div class="pipe-wrap"><div class="pipeline" id="pipeline-board"></div></div>
+  </div>
+
+  <div id="sec-activity" class="section">
+    <div class="toolbar" style="justify-content:flex-end">
+      <button class="btn primary" onclick="openModal('activity')"><i class="ti ti-plus" aria-hidden="true"></i> Log activity</button>
+    </div>
+    <div class="acts" id="act-list"></div>
+    <div id="act-empty" class="empty" style="display:none"><i class="ti ti-list" style="font-size:22px;display:block;margin-bottom:6px" aria-hidden="true"></i>No activity yet</div>
+  </div>
+
+  <div id="sec-reminders" class="section">
+    <div class="toolbar" style="justify-content:flex-end">
+      <button class="btn primary" onclick="openModal('reminder')"><i class="ti ti-plus" aria-hidden="true"></i> Add reminder</button>
+    </div>
+    <div class="rem-list" id="rem-list"></div>
+    <div id="rem-empty" class="empty" style="display:none"><i class="ti ti-bell" style="font-size:22px;display:block;margin-bottom:6px" aria-hidden="true"></i>No reminders set</div>
+  </div>
+
+  <div id="sec-analytics" class="section"><div id="analytics-content"></div></div>
+  <div id="sec-admin" class="section"><div id="admin-inner"></div></div>
+</div>
+
+<script>
+const ADMIN_PIN='1234';
+let isAdmin=false,pinBuf='',viewMode='card',currentTab='clients';
+const AVC=['av-b','av-t','av-c','av-p','av-a'];
+const STAGES=['Discovery','Proposal Sent','Negotiation','Won','Lost'];
+const SVC=['SEO','PPC','Social Media','Content','Web Design','Email Marketing'];
+const PRODUCTS=['Starter Package','Growth Package','Pro Package','Enterprise Package','Custom Retainer','One-time Project'];
+const BILLING=['Monthly','Quarterly','Annual'];
+const ST_BADGE={Lead:'b-lead',Active:'b-active',Proposal:'b-proposal',Closed:'b-closed',Churned:'b-churned'};
+const PLAT_CLS={'Google Ads':'plat-google','Meta':'plat-meta','Both':'plat-both'};
+const PLAT_ICON={'Google Ads':'ti-brand-google','Meta':'ti-brand-meta','Both':'ti-devices'};
+const BILL_CLS={Monthly:'bill-monthly',Quarterly:'bill-quarterly',Annual:'bill-annual'};
+const ACT_ICONS={call:'ti-phone',email:'ti-mail',meet:'ti-users',note:'ti-notes'};
+const ACT_CLS={call:'ic-call',email:'ic-email',meet:'ic-meet',note:'ic-note'};
+
+function ini(n){return n.split(' ').map(x=>x[0]).join('').toUpperCase().slice(0,2)}
+function avc(n){let h=0;for(let c of n)h=(h*31+c.charCodeAt(0))%AVC.length;return AVC[h]}
+function fmt(v){return'₹'+Math.round(Number(v)||0).toLocaleString('en-IN')}
+function fmtD(d){return d?new Date(d+'T00:00:00').toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'}):'—'}
+function today(){return new Date().toISOString().slice(0,10)}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
+
+let DB={clients:[],deals:[],activities:[],reminders:[]};
+
+const SEED={
+  clients:[
+    {id:'c1',name:'Nexus Retail',poc_name:'Priya Sharma',poc_phone:'98765 43210',email:'priya@nexusretail.in',service:'SEO',product:'Growth Package',platform:'Both',status:'Active',value:45000,joined:'2024-03-01',billing:'Monthly',notes:'3 stores in Ranchi, expanding to Dhanbad.'},
+    {id:'c2',name:'BlueSky Travels',poc_name:'Amit Kumar',poc_phone:'98210 00111',email:'amit@bluesky.in',service:'PPC',product:'Pro Package',platform:'Google Ads',status:'Active',value:62000,joined:'2024-07-15',billing:'Monthly',notes:'Budget doubled for Q4.'},
+    {id:'c3',name:'FreshMart',poc_name:'Sunita Devi',poc_phone:'70000 11223',email:'sunita@freshmart.in',service:'Social Media',product:'Starter Package',platform:'Meta',status:'Proposal',value:28000,joined:'2025-01-10',billing:'Quarterly',notes:'Instagram + Facebook strategy.'},
+    {id:'c4',name:'TechEdge Solutions',poc_name:'Rohit Singh',poc_phone:'99001 23456',email:'rohit@techedge.in',service:'Content',product:'Custom Retainer',platform:'Google Ads',status:'Lead',value:18000,joined:'2025-03-22',billing:'Monthly',notes:'Referred by BlueSky.'},
+    {id:'c5',name:'GreenLeaf Organics',poc_name:'Meena Gupta',poc_phone:'94500 67890',email:'meena@greenleaf.in',service:'Email Marketing',product:'Growth Package',platform:'Meta',status:'Active',value:35000,joined:'2024-11-01',billing:'Annual',notes:'Annual campaign, very satisfied.'},
+  ],
+  deals:[
+    {id:'d1',name:'SEO Retainer Renewal',client:'Nexus Retail',value:54000,stage:'Negotiation',prob:70,close:'2025-06-30',notes:''},
+    {id:'d2',name:'Website Redesign',client:'TechEdge Solutions',value:85000,stage:'Proposal Sent',prob:40,close:'2025-07-15',notes:''},
+    {id:'d3',name:'PPC Q3 Campaign',client:'BlueSky Travels',value:72000,stage:'Won',prob:100,close:'2025-05-01',notes:''},
+    {id:'d4',name:'Social Media Package',client:'FreshMart',value:28000,stage:'Discovery',prob:20,close:'2025-08-01',notes:''},
+  ],
+  activities:[
+    {id:'a1',type:'call',client:'BlueSky Travels',contact:'Amit Kumar',note:'Q4 budget confirmed.',date:'2025-05-22'},
+    {id:'a2',type:'email',client:'FreshMart',contact:'Sunita Devi',note:'Sent revised proposal.',date:'2025-05-21'},
+    {id:'a3',type:'meet',client:'TechEdge Solutions',contact:'Rohit Singh',note:'Discovery call done.',date:'2025-05-20'},
+  ],
+  reminders:[
+    {id:'r1',title:'Follow up on FreshMart proposal',client:'FreshMart',due:'2025-05-26',priority:'high',done:false},
+    {id:'r2',title:'Send SEO report to Nexus Retail',client:'Nexus Retail',due:'2025-05-28',priority:'medium',done:false},
+  ]
+};
+
+async function load(){
+  try{const r=await window.storage.get('crm-v3-data',true);if(r&&r.value)DB=JSON.parse(r.value);else{DB=JSON.parse(JSON.stringify(SEED));await save();}}
+  catch(e){DB=JSON.parse(JSON.stringify(SEED));}
+  renderAll();
+}
+async function save(){try{await window.storage.set('crm-v3-data',JSON.stringify(DB),true);}catch(e){}}
+
+function setAdminMode(v){
+  isAdmin=v;
+  const p=document.getElementById('role-pill');
+  p.className='role-pill '+(v?'role-admin':'role-user');
+  p.innerHTML=v?'<i class="ti ti-shield" aria-hidden="true" style="font-size:11px"></i> Admin':'<i class="ti ti-user" aria-hidden="true" style="font-size:11px"></i> User view';
+  renderAll();
+}
+
+function setView(v){
+  viewMode=v;
+  document.getElementById('vt-card').classList.toggle('active',v==='card');
+  document.getElementById('vt-table').classList.toggle('active',v==='table');
+  document.getElementById('clients-card-view').style.display=v==='card'?'block':'none';
+  document.getElementById('clients-table-view').style.display=v==='table'?'block':'none';
+  renderClients();
+}
+
+function filteredClients(){
+  const q=(document.getElementById('s-q').value||'').toLowerCase();
+  const fs=document.getElementById('s-st').value;
+  const fp=document.getElementById('s-plat').value;
+  const fb=document.getElementById('s-bill').value;
+  return DB.clients.filter(c=>{
+    if(q&&!(c.name.toLowerCase().includes(q)||(c.poc_name||'').toLowerCase().includes(q)||(c.email||'').toLowerCase().includes(q)||(c.poc_phone||'').includes(q)))return false;
+    if(fs&&c.status!==fs)return false;
+    if(fp&&c.platform!==fp)return false;
+    if(fb&&c.billing!==fb)return false;
+    return true;
+  });
+}
+
+function platTag(p){
+  if(!p)return'';
+  const ic=PLAT_ICON[p]||'ti-world';
+  const cl=PLAT_CLS[p]||'';
+  return`<span class="plat-tag ${cl}"><i class="ti ${ic}" aria-hidden="true" style="font-size:11px"></i>${p}</span>`;
+}
+
+function renderClients(){
+  const list=filteredClients();
+  document.getElementById('clients-empty').style.display=list.length?'none':'block';
+  if(viewMode==='card'){
+    document.getElementById('clients-card-view').innerHTML=list.length?`<div class="cards-grid">${list.map(c=>clientCard(c)).join('')}</div>`:'';
+  } else {
+    document.getElementById('clients-table-view').innerHTML=list.length?clientTable(list):'';
+  }
+}
+
+function clientCard(c){
+  return`<div class="client-card">
+    <div class="card-top">
+      <div style="display:flex;align-items:center;gap:8px">
+        <div class="av ${avc(c.name)}" style="width:34px;height:34px;font-size:11px">${ini(c.name)}</div>
+        <div>
+          <div class="card-name">${c.name}</div>
+          <div class="card-svc">${c.service} · ${c.product||'—'}</div>
+        </div>
+      </div>
+      <span class="badge ${ST_BADGE[c.status]||'b-lead'}">${c.status}</span>
+    </div>
+    <div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:10px">
+      ${platTag(c.platform)}
+      <span class="bill-tag ${BILL_CLS[c.billing]||'bill-monthly'}">${c.billing||'Monthly'}</span>
+    </div>
+    <hr class="card-divider">
+    <div class="card-row">
+      <i class="ti ti-user" aria-hidden="true" style="color:var(--color-text-tertiary)"></i>
+      <div>
+        <div class="card-row-val" style="font-weight:500">${c.poc_name||'—'}</div>
+        <div style="font-size:10px;color:var(--color-text-secondary);margin-top:1px">Point of contact</div>
+      </div>
+    </div>
+    <div class="card-row">
+      <i class="ti ti-phone" aria-hidden="true" style="color:var(--color-text-tertiary)"></i>
+      <div class="card-row-val">${c.poc_phone||'—'}</div>
+    </div>
+    <div class="card-row">
+      <i class="ti ti-mail" aria-hidden="true" style="color:var(--color-text-tertiary)"></i>
+      <div class="card-row-val" style="word-break:break-all">${c.email||'—'}</div>
+    </div>
+    <div class="card-row">
+      <i class="ti ti-calendar" aria-hidden="true" style="color:var(--color-text-tertiary)"></i>
+      <div><div class="card-row-val">Joined ${fmtD(c.joined)}</div></div>
+    </div>
+    ${isAdmin?`<div class="card-row">
+      <i class="ti ti-currency-rupee" aria-hidden="true" style="color:var(--color-text-tertiary)"></i>
+      <div class="card-row-val" style="font-weight:500">${fmt(c.value)}/mo</div>
+    </div>`:''}
+    <div class="card-actions">
+      <button class="btn sm" onclick="editClient('${c.id}')" aria-label="Edit client"><i class="ti ti-edit" aria-hidden="true"></i> Edit</button>
+      ${isAdmin?`<button class="btn sm danger" onclick="delClient('${c.id}')" aria-label="Delete client"><i class="ti ti-trash" aria-hidden="true"></i></button>`:''}
+    </div>
+  </div>`;
+}
+
+function clientTable(list){
+  return`<table>
+    <thead><tr>
+      <th style="width:22%">Client</th>
+      <th style="width:13%">Platform</th>
+      <th style="width:16%">POC</th>
+      <th style="width:13%">POC phone</th>
+      <th style="width:11%">Status</th>
+      <th style="width:11%">Joined</th>
+      <th style="width:9%">Billing</th>
+      ${isAdmin?'<th style="width:10%">Value</th>':''}
+      <th style="width:5%"></th>
+    </tr></thead>
+    <tbody>${list.map(c=>`<tr>
+      <td><div class="nc"><div class="av ${avc(c.name)}">${ini(c.name)}</div><div><div style="font-weight:500;font-size:12px">${c.name}</div><div style="font-size:10px;color:var(--color-text-secondary)">${c.service}</div></div></div></td>
+      <td>${platTag(c.platform)}</td>
+      <td><div style="font-size:12px;font-weight:500">${c.poc_name||'—'}</div><div style="font-size:10px;color:var(--color-text-secondary)">${c.email||''}</div></td>
+      <td style="font-size:12px">${c.poc_phone||'—'}</td>
+      <td><span class="badge ${ST_BADGE[c.status]||'b-lead'}">${c.status}</span></td>
+      <td style="font-size:11px;color:var(--color-text-secondary)">${fmtD(c.joined)}</td>
+      <td><span class="bill-tag ${BILL_CLS[c.billing]||'bill-monthly'}" style="font-size:10px">${c.billing||'Monthly'}</span></td>
+      ${isAdmin?`<td style="font-weight:500;font-size:12px">${fmt(c.value)}</td>`:''}
+      <td style="white-space:nowrap">
+        <button class="btn sm" onclick="editClient('${c.id}')" aria-label="Edit"><i class="ti ti-edit" aria-hidden="true"></i></button>
+        ${isAdmin?`<button class="btn sm danger" onclick="delClient('${c.id}')" aria-label="Delete"><i class="ti ti-trash" aria-hidden="true"></i></button>`:''}
+      </td>
+    </tr>`).join('')}</tbody>
+  </table>`;
+}
+
+function renderStats(){
+  const active=DB.clients.filter(c=>c.status==='Active');
+  const mrr=active.reduce((s,c)=>s+(c.value||0),0);
+  const google=DB.clients.filter(c=>c.platform==='Google Ads'||c.platform==='Both').length;
+  const meta=DB.clients.filter(c=>c.platform==='Meta'||c.platform==='Both').length;
+  const overdue=DB.reminders.filter(r=>!r.done&&r.due<today()).length;
+  document.getElementById('stats-bar').innerHTML=`
+    <div class="stat"><div class="lbl">Total clients</div><div class="val">${DB.clients.length}</div><div class="sub">${active.length} active</div></div>
+    <div class="stat"><div class="lbl">Google Ads clients</div><div class="val">${google}</div><div class="sub">${meta} on Meta</div></div>
+    <div class="stat"><div class="lbl">Monthly revenue</div><div class="val" style="font-size:${isAdmin?'15px':'14px'}">${isAdmin?fmt(mrr):'<span class="locked"><i class="ti ti-lock" aria-hidden="true" style="font-size:10px"></i> Admin</span>'}</div><div class="sub">active clients</div></div>
+    <div class="stat"><div class="lbl">Reminders due</div><div class="val" style="${overdue>0?'color:var(--color-text-danger)':''}">${overdue}</div><div class="sub">${DB.reminders.filter(r=>!r.done).length} total open</div></div>
+  `;
+}
+
+function renderPipeline(){
+  document.getElementById('pipeline-board').innerHTML=STAGES.map(stage=>{
+    const ds=DB.deals.filter(d=>d.stage===stage);
+    return`<div class="pipe-col"><h3>${stage}<span>${ds.length}</span></h3>
+      ${ds.map(d=>`<div class="deal-card" onclick="editDeal('${d.id}')">
+        <div style="font-size:12px;font-weight:500;color:var(--color-text-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${d.name}</div>
+        <div style="font-size:10px;color:var(--color-text-secondary);margin-top:2px">${d.client}</div>
+        <div style="font-size:11px;font-weight:500;margin-top:5px">${isAdmin?fmt(d.value):'<span class="locked" style="font-size:10px"><i class="ti ti-lock" aria-hidden="true" style="font-size:9px"></i> hidden</span>'}</div>
+        <div style="font-size:10px;color:var(--color-text-tertiary);margin-top:2px">${d.prob||0}% prob.</div>
+      </div>`).join('')||'<div style="font-size:10px;color:var(--color-text-tertiary);text-align:center;padding:8px 0">Empty</div>'}
+    </div>`;
+  }).join('');
+}
+
+function renderActivity(){
+  const list=[...DB.activities].sort((a,b)=>b.date.localeCompare(a.date));
+  document.getElementById('act-empty').style.display=list.length?'none':'block';
+  document.getElementById('act-list').innerHTML=list.map(a=>`<div class="act">
+    <div class="act-ic ${ACT_CLS[a.type]||'ic-note'}"><i class="ti ${ACT_ICONS[a.type]||'ti-notes'}" aria-hidden="true" style="font-size:13px"></i></div>
+    <div style="flex:1;min-width:0">
+      <div style="font-size:12px;font-weight:500;color:var(--color-text-primary)">${a.client} <span style="font-weight:400;color:var(--color-text-secondary)">· ${a.contact||''}</span></div>
+      <div style="font-size:10px;color:var(--color-text-secondary);margin-top:1px">${(a.type||'note').charAt(0).toUpperCase()+(a.type||'note').slice(1)} · ${fmtD(a.date)}</div>
+      ${a.note?`<div style="font-size:11px;color:var(--color-text-secondary);margin-top:4px">${a.note}</div>`:''}
+    </div>
+    <button class="btn sm danger" style="flex-shrink:0" onclick="delActivity('${a.id}')" aria-label="Delete"><i class="ti ti-trash" aria-hidden="true"></i></button>
+  </div>`).join('');
+}
+
+function renderReminders(){
+  const td=today();
+  const list=[...DB.reminders].sort((a,b)=>a.due.localeCompare(b.due));
+  document.getElementById('rem-empty').style.display=list.length?'none':'block';
+  document.getElementById('rem-list').innerHTML=list.map(r=>{
+    const st=r.done?'done':r.due<td?'overdue':r.due===td?'today':'upcoming';
+    const bc=r.done?'b-active':st==='overdue'?'b-overdue':st==='today'?'b-today':'b-upcoming';
+    return`<div class="rem-item ${r.done?'':st}" style="${r.done?'opacity:0.5':''}">
+      <input type="checkbox" ${r.done?'checked':''} onchange="toggleRem('${r.id}',this.checked)" style="width:15px;height:15px;cursor:pointer;flex-shrink:0">
+      <div style="flex:1;min-width:0">
+        <div style="font-size:12px;font-weight:500;color:var(--color-text-primary);${r.done?'text-decoration:line-through':''}">${r.title}</div>
+        <div style="font-size:10px;color:var(--color-text-secondary);margin-top:2px">${r.client||'General'} · ${fmtD(r.due)} · <span class="badge ${bc}">${st}</span></div>
+      </div>
+      <button class="btn sm danger" onclick="delReminder('${r.id}')" aria-label="Delete"><i class="ti ti-trash" aria-hidden="true"></i></button>
+    </div>`;
+  }).join('');
+}
+
+function renderAnalytics(){
+  const active=DB.clients.filter(c=>c.status==='Active');
+  const mrr=active.reduce((s,c)=>s+(c.value||0),0);
+  const platMap={'Google Ads':0,'Meta':0,'Both':0};
+  DB.clients.forEach(c=>{if(platMap[c.platform]!==undefined)platMap[c.platform]++;});
+  const billMap={Monthly:0,Quarterly:0,Annual:0};
+  DB.clients.forEach(c=>{if(billMap[c.billing]!==undefined)billMap[c.billing]++;});
+  const svcMap={};
+  DB.clients.forEach(c=>{if(!svcMap[c.service])svcMap[c.service]={count:0,rev:0};svcMap[c.service].count++;svcMap[c.service].rev+=(c.value||0);});
+  const svcArr=Object.entries(svcMap).sort((a,b)=>b[1].rev-a[1].rev);
+  const maxRev=svcArr[0]?svcArr[0][1].rev:1;
+  const stMap={};DB.clients.forEach(c=>{stMap[c.status]=(stMap[c.status]||0)+1;});
+  const BCOL={SEO:'#185FA5',PPC:'#0F6E56','Social Media':'#534AB7',Content:'#993C1D','Web Design':'#854F0B','Email Marketing':'#3C3489'};
+  document.getElementById('analytics-content').innerHTML=`
+    <div class="stats" style="margin-bottom:1.25rem">
+      <div class="stat"><div class="lbl">Active MRR</div><div class="val" style="font-size:15px">${isAdmin?fmt(mrr):'<span class="locked" style="font-size:11px"><i class="ti ti-lock" aria-hidden="true" style="font-size:10px"></i> Admin</span>'}</div><div class="sub">${active.length} clients</div></div>
+      <div class="stat"><div class="lbl">Google Ads</div><div class="val">${platMap['Google Ads']+(platMap['Both']||0)}</div><div class="sub">incl. both</div></div>
+      <div class="stat"><div class="lbl">Meta</div><div class="val">${platMap['Meta']+(platMap['Both']||0)}</div><div class="sub">incl. both</div></div>
+      <div class="stat"><div class="lbl">Win rate</div><div class="val">${DB.deals.length?Math.round(DB.deals.filter(d=>d.stage==='Won').length/DB.deals.length*100):0}%</div><div class="sub">${DB.deals.length} deals total</div></div>
+    </div>
+    <div class="agrid">
+      <div class="an-card"><h3>Platform mix</h3>
+        ${Object.entries(platMap).map(([p,n])=>`<div class="chart-row"><div class="lbl">${p}</div><div class="bar-bg"><div class="bar-fill" style="width:${DB.clients.length?Math.round(n/DB.clients.length*100):0}%;background:${p==='Google Ads'?'#185FA5':p==='Meta'?'#534AB7':'#1D9E75'}"></div></div><div class="cv">${n}</div></div>`).join('')}
+      </div>
+      <div class="an-card"><h3>Billing cycle</h3>
+        ${Object.entries(billMap).map(([b,n])=>`<div class="chart-row"><div class="lbl">${b}</div><div class="bar-bg"><div class="bar-fill" style="width:${DB.clients.length?Math.round(n/DB.clients.length*100):0}%;background:#854F0B"></div></div><div class="cv">${n}</div></div>`).join('')}
+      </div>
+      <div class="an-card"><h3>Revenue by service</h3>
+        ${isAdmin?svcArr.map(([s,d])=>`<div class="chart-row"><div class="lbl">${s}</div><div class="bar-bg"><div class="bar-fill" style="width:${Math.round(d.rev/maxRev*100)}%;background:${BCOL[s]||'#888'}"></div></div><div class="cv">${fmt(d.rev)}</div></div>`).join(''):'<div class="empty" style="padding:1rem;font-size:12px"><i class="ti ti-lock" aria-hidden="true" style="font-size:18px;display:block;margin-bottom:6px"></i>Admin only</div>'}
+      </div>
+      <div class="an-card"><h3>Clients by status</h3>
+        ${Object.entries(stMap).map(([s,n])=>`<div class="chart-row"><div class="lbl">${s}</div><div class="bar-bg"><div class="bar-fill" style="width:${DB.clients.length?Math.round(n/DB.clients.length*100):0}%;background:#378ADD"></div></div><div class="cv">${n}</div></div>`).join('')}
+      </div>
+    </div>`;
+}
+
+function renderAdminTab(){
+  const el=document.getElementById('admin-inner');
+  if(!isAdmin){
+    pinBuf='';
+    el.innerHTML=`<div class="pin-screen"><div class="pin-box">
+      <h2><i class="ti ti-shield" aria-hidden="true" style="font-size:15px;vertical-align:-2px;margin-right:4px"></i>Admin access</h2>
+      <p>Enter your 4-digit PIN</p>
+      <div class="pin-dots" id="pin-dots">${[0,1,2,3].map(i=>`<div class="pd" id="pd${i}"></div>`).join('')}</div>
+      <div class="pin-grid">${[1,2,3,4,5,6,7,8,9,'',0,'⌫'].map(k=>`<button class="pk" onclick="pinKey('${k}')">${k}</button>`).join('')}</div>
+      <div class="pin-err" id="pin-err"></div>
+    </div></div>`;
+  } else {
+    const total=DB.clients.reduce((s,c)=>s+(c.value||0),0);
+    const active=DB.clients.filter(c=>c.status==='Active');
+    const mrr=active.reduce((s,c)=>s+(c.value||0),0);
+    el.innerHTML=`
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+        <span style="font-size:13px;font-weight:500;color:var(--color-text-primary)"><i class="ti ti-shield" aria-hidden="true" style="font-size:14px;vertical-align:-2px;margin-right:5px;color:#534AB7"></i>Admin panel</span>
+        <button class="btn danger" onclick="adminLogout()"><i class="ti ti-logout" aria-hidden="true"></i> Sign out</button>
+      </div>
+      <div class="stats" style="margin-bottom:1.25rem">
+        <div class="stat"><div class="lbl">Active MRR</div><div class="val" style="font-size:15px">${fmt(mrr)}</div><div class="sub">${active.length} clients</div></div>
+        <div class="stat"><div class="lbl">Total (all clients)</div><div class="val" style="font-size:15px">${fmt(total)}</div><div class="sub">incl. leads/proposals</div></div>
+        <div class="stat"><div class="lbl">Avg. client value</div><div class="val" style="font-size:15px">${DB.clients.length?fmt(Math.round(total/DB.clients.length)):fmt(0)}</div><div class="sub">per month</div></div>
+        <div class="stat"><div class="lbl">Annual run rate</div><div class="val" style="font-size:14px">${fmt(mrr*12)}</div><div class="sub">active only</div></div>
+      </div>
+      <div style="background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:14px;margin-bottom:10px">
+        <div style="font-size:12px;font-weight:500;color:var(--color-text-primary);margin-bottom:10px">Revenue breakdown</div>
+        <div style="overflow-x:auto"><table style="table-layout:fixed">
+          <thead><tr>
+            <th style="width:22%">Client</th><th style="width:14%">Platform</th><th style="width:14%">Package</th>
+            <th style="width:11%">Status</th><th style="width:13%">Billing</th>
+            <th style="width:13%">Monthly</th><th style="width:13%">Annual</th>
+          </tr></thead>
+          <tbody>${[...DB.clients].sort((a,b)=>(b.value||0)-(a.value||0)).map(c=>`<tr>
+            <td><div class="nc"><div class="av ${avc(c.name)}" style="width:22px;height:22px;font-size:9px">${ini(c.name)}</div><span style="font-size:11px">${c.name}</span></div></td>
+            <td>${platTag(c.platform)}</td>
+            <td style="font-size:10px;color:var(--color-text-secondary)">${c.product||'—'}</td>
+            <td><span class="badge ${ST_BADGE[c.status]||'b-lead'}">${c.status}</span></td>
+            <td><span class="bill-tag ${BILL_CLS[c.billing]||'bill-monthly'}" style="font-size:10px">${c.billing}</span></td>
+            <td style="font-weight:500;font-size:11px">${fmt(c.value)}</td>
+            <td style="font-size:11px;color:var(--color-text-secondary)">${fmt((c.value||0)*12)}</td>
+          </tr>`).join('')}</tbody>
+          <tfoot><tr style="border-top:1px solid var(--color-border-secondary)">
+            <td colspan="5" style="font-weight:500;font-size:12px;padding:8px 10px">Total</td>
+            <td style="font-weight:500;padding:8px 10px;font-size:12px">${fmt(total)}/mo</td>
+            <td style="padding:8px 10px;font-size:12px;color:var(--color-text-secondary)">${fmt(total*12)}/yr</td>
+          </tr></tfoot>
+        </table></div>
+      </div>
+      <div style="background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:10px 14px;font-size:11px;color:var(--color-text-secondary)">
+        <i class="ti ti-info-circle" aria-hidden="true" style="font-size:12px;vertical-align:-1px;margin-right:4px"></i>Default PIN is <strong>1234</strong>. Change it in the code for production use.
+      </div>`;
+  }
+}
+
+function pinKey(k){
+  if(k==='')return;
+  if(k==='⌫')pinBuf=pinBuf.slice(0,-1);
+  else if(pinBuf.length<4)pinBuf+=String(k);
+  for(let i=0;i<4;i++){const d=document.getElementById('pd'+i);if(d)d.className='pd'+(i<pinBuf.length?' f':'');}
+  document.getElementById('pin-err').textContent='';
+  if(pinBuf.length===4){
+    if(pinBuf===ADMIN_PIN){setAdminMode(true);renderAdminTab();}
+    else{document.getElementById('pin-err').textContent='Incorrect PIN. Try again.';pinBuf='';for(let i=0;i<4;i++){const d=document.getElementById('pd'+i);if(d)d.className='pd';}}
+  }
+}
+function adminLogout(){setAdminMode(false);renderAdminTab();}
+
+function renderAll(){renderStats();renderClients();if(currentTab==='pipeline')renderPipeline();if(currentTab==='activity')renderActivity();if(currentTab==='reminders')renderReminders();if(currentTab==='analytics')renderAnalytics();}
+
+function goTab(t){
+  currentTab=t;
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.getElementById('sec-'+t).classList.add('active');
+  const tabs=['clients','pipeline','activity','reminders','analytics','admin'];
+  document.querySelectorAll('.nav button').forEach((b,i)=>b.classList.toggle('active',tabs[i]===t));
+  if(t==='pipeline')renderPipeline();
+  if(t==='activity')renderActivity();
+  if(t==='reminders')renderReminders();
+  if(t==='analytics')renderAnalytics();
+  if(t==='admin')renderAdminTab();
+}
+
+function closeModal(){document.getElementById('modal-area').innerHTML='';}
+
+function openModal(type,data){
+  const a=document.getElementById('modal-area');
+  if(type==='client'){
+    const c=data||{id:null,name:'',poc_name:'',poc_phone:'',email:'',service:'SEO',product:'Starter Package',platform:'Google Ads',status:'Lead',value:'',joined:today(),billing:'Monthly',notes:''};
+    a.innerHTML=`<div class="modal-wrap" onclick="if(event.target===this)closeModal()"><div class="modal">
+      <h2>${c.id?'Edit client':'Add client'}</h2>
+      <div class="fr"><label>Company name</label><input id="f-name" value="${c.name}" placeholder="e.g. Nexus Retail"></div>
+      <div class="fr-row">
+        <div class="fr"><label>POC name</label><input id="f-poc-name" value="${c.poc_name||''}" placeholder="Contact person"></div>
+        <div class="fr"><label>POC phone</label><input id="f-poc-phone" value="${c.poc_phone||''}" placeholder="98765 43210"></div>
+      </div>
+      <div class="fr"><label>Email</label><input id="f-email" value="${c.email||''}" placeholder="poc@company.com"></div>
+      <div class="fr-row">
+        <div class="fr"><label>Service</label><select id="f-service">${SVC.map(s=>`<option ${c.service===s?'selected':''}>${s}</option>`).join('')}</select></div>
+        <div class="fr"><label>Package</label><select id="f-product">${PRODUCTS.map(p=>`<option ${c.product===p?'selected':''}>${p}</option>`).join('')}</select></div>
+      </div>
+      <div class="fr"><label>Platform</label>
+        <div class="plat-btns" id="plat-btns">
+          ${['Google Ads','Meta','Both'].map(p=>`<button type="button" class="plat-btn${c.platform===p?' sel-'+p.toLowerCase().replace(' ',''):''}" onclick="selPlat(this,'${p}')">${p}</button>`).join('')}
+        </div>
+        <input type="hidden" id="f-platform" value="${c.platform||'Google Ads'}">
+      </div>
+      <div class="fr-row">
+        <div class="fr"><label>Status</label><select id="f-status">${['Lead','Active','Proposal','Closed','Churned'].map(s=>`<option ${c.status===s?'selected':''}>${s}</option>`).join('')}</select></div>
+        <div class="fr"><label>Billing cycle</label><select id="f-billing">${BILLING.map(b=>`<option ${c.billing===b?'selected':''}>${b}</option>`).join('')}</select></div>
+      </div>
+      <div class="fr"><label>Date of joining</label><input id="f-joined" type="date" value="${c.joined||today()}"></div>
+      ${isAdmin?`<div class="fr"><label>Monthly value (₹) <span class="admin-badge">Admin</span></label><input id="f-value" type="number" value="${c.value||''}" placeholder="45000"></div>`:`<input type="hidden" id="f-value" value="${c.value||0}">`}
+      <div class="fr"><label>Notes</label><textarea id="f-notes">${c.notes||''}</textarea></div>
+      <div class="mf"><button class="btn" onclick="closeModal()">Cancel</button><button class="btn primary" onclick="saveClient('${c.id||''}')">Save</button></div>
+    </div></div>`;
+  } else if(type==='deal'){
+    const d=data||{id:null,name:'',client:DB.clients[0]?.name||'',value:'',stage:'Discovery',prob:30,close:'',notes:''};
+    a.innerHTML=`<div class="modal-wrap" onclick="if(event.target===this)closeModal()"><div class="modal">
+      <h2>${d.id?'Edit deal':'Add deal'}</h2>
+      <div class="fr"><label>Deal name</label><input id="d-name" value="${d.name}" placeholder="e.g. SEO Retainer Q3"></div>
+      <div class="fr"><label>Client</label><select id="d-client">${DB.clients.map(c=>`<option ${c.name===d.client?'selected':''}>${c.name}</option>`).join('')}</select></div>
+      ${isAdmin?`<div class="fr"><label>Value (₹) <span class="admin-badge">Admin</span></label><input id="d-value" type="number" value="${d.value||''}" placeholder="50000"></div>`:`<input type="hidden" id="d-value" value="${d.value||0}">`}
+      <div class="fr-row">
+        <div class="fr"><label>Stage</label><select id="d-stage">${STAGES.map(s=>`<option ${d.stage===s?'selected':''}>${s}</option>`).join('')}</select></div>
+        <div class="fr"><label>Win prob. (%)</label><input id="d-prob" type="number" min="0" max="100" value="${d.prob||30}"></div>
+      </div>
+      <div class="fr"><label>Expected close date</label><input id="d-close" type="date" value="${d.close||''}"></div>
+      <div class="fr"><label>Notes</label><textarea id="d-notes">${d.notes||''}</textarea></div>
+      <div class="mf"><button class="btn" onclick="closeModal()">Cancel</button><button class="btn primary" onclick="saveDeal('${d.id||''}')">Save</button></div>
+    </div></div>`;
+  } else if(type==='activity'){
+    a.innerHTML=`<div class="modal-wrap" onclick="if(event.target===this)closeModal()"><div class="modal">
+      <h2>Log activity</h2>
+      <div class="fr"><label>Type</label><select id="a-type"><option value="call">Call</option><option value="email">Email</option><option value="meet">Meeting</option><option value="note">Note</option></select></div>
+      <div class="fr-row">
+        <div class="fr"><label>Client</label><select id="a-client" onchange="autoContact()">${DB.clients.map(c=>`<option>${c.name}</option>`).join('')}</select></div>
+        <div class="fr"><label>Contact</label><input id="a-contact" value="${DB.clients[0]?.poc_name||''}" placeholder="Name"></div>
+      </div>
+      <div class="fr"><label>Date</label><input id="a-date" type="date" value="${today()}"></div>
+      <div class="fr"><label>Notes</label><textarea id="a-note" placeholder="What was discussed…"></textarea></div>
+      <div class="mf"><button class="btn" onclick="closeModal()">Cancel</button><button class="btn primary" onclick="saveActivity()">Log</button></div>
+    </div></div>`;
+  } else if(type==='reminder'){
+    a.innerHTML=`<div class="modal-wrap" onclick="if(event.target===this)closeModal()"><div class="modal">
+      <h2>Add reminder</h2>
+      <div class="fr"><label>Task</label><input id="r-title" placeholder="e.g. Follow up on proposal"></div>
+      <div class="fr-row">
+        <div class="fr"><label>Client</label><select id="r-client"><option value="">— none —</option>${DB.clients.map(c=>`<option>${c.name}</option>`).join('')}</select></div>
+        <div class="fr"><label>Priority</label><select id="r-priority"><option value="high">High</option><option value="medium" selected>Medium</option><option value="low">Low</option></select></div>
+      </div>
+      <div class="fr"><label>Due date</label><input id="r-due" type="date" value="${today()}"></div>
+      <div class="mf"><button class="btn" onclick="closeModal()">Cancel</button><button class="btn primary" onclick="saveReminder()">Save</button></div>
+    </div></div>`;
+  }
+}
+
+function selPlat(btn,p){
+  document.getElementById('f-platform').value=p;
+  document.querySelectorAll('.plat-btn').forEach(b=>{b.className='plat-btn';});
+  const key=p.toLowerCase().replace(' ','').replace('ads','');
+  btn.className='plat-btn sel-'+( p==='Google Ads'?'google':p==='Meta'?'meta':'both');
+}
+
+function autoContact(){
+  const cl=document.getElementById('a-client').value;
+  const c=DB.clients.find(x=>x.name===cl);
+  const el=document.getElementById('a-contact');
+  if(c&&el)el.value=c.poc_name||'';
+}
+
+function saveClient(id){
+  const existing=id?DB.clients.find(x=>x.id===id):null;
+  const obj={
+    id:id||uid(),
+    name:document.getElementById('f-name').value.trim(),
+    poc_name:document.getElementById('f-poc-name').value.trim(),
+    poc_phone:document.getElementById('f-poc-phone').value.trim(),
+    email:document.getElementById('f-email').value.trim(),
+    service:document.getElementById('f-service').value,
+    product:document.getElementById('f-product').value,
+    platform:document.getElementById('f-platform').value,
+    status:document.getElementById('f-status').value,
+    billing:document.getElementById('f-billing').value,
+    joined:document.getElementById('f-joined').value,
+    value:isAdmin?(parseFloat(document.getElementById('f-value').value)||0):(existing?.value||0),
+    notes:document.getElementById('f-notes').value.trim(),
+  };
+  if(!obj.name)return;
+  if(id){const i=DB.clients.findIndex(x=>x.id===id);if(i>-1)DB.clients[i]=obj;else DB.clients.push(obj);}
+  else DB.clients.push(obj);
+  save();closeModal();renderAll();
+}
+function editClient(id){const c=DB.clients.find(x=>x.id===id);if(c)openModal('client',c);}
+function delClient(id){if(!isAdmin)return;if(confirm('Remove this client?')){DB.clients=DB.clients.filter(x=>x.id!==id);save();renderAll();}}
+
+function saveDeal(id){
+  const existing=id?DB.deals.find(x=>x.id===id):null;
+  const obj={id:id||uid(),name:document.getElementById('d-name').value.trim(),client:document.getElementById('d-client').value,value:isAdmin?(parseFloat(document.getElementById('d-value').value)||0):(existing?.value||0),stage:document.getElementById('d-stage').value,prob:parseInt(document.getElementById('d-prob').value)||0,close:document.getElementById('d-close').value,notes:document.getElementById('d-notes').value.trim()};
+  if(!obj.name)return;
+  if(id){const i=DB.deals.findIndex(x=>x.id===id);if(i>-1)DB.deals[i]=obj;else DB.deals.push(obj);}
+  else DB.deals.push(obj);
+  save();closeModal();renderPipeline();renderStats();
+}
+function editDeal(id){const d=DB.deals.find(x=>x.id===id);if(d)openModal('deal',d);}
+
+function saveActivity(){
+  const obj={id:uid(),type:document.getElementById('a-type').value,client:document.getElementById('a-client').value,contact:document.getElementById('a-contact').value.trim(),note:document.getElementById('a-note').value.trim(),date:document.getElementById('a-date').value};
+  DB.activities.unshift(obj);save();closeModal();renderActivity();renderStats();
+}
+function delActivity(id){DB.activities=DB.activities.filter(x=>x.id!==id);save();renderActivity();}
+
+function saveReminder(){
+  const t=document.getElementById('r-title').value.trim();if(!t)return;
+  DB.reminders.push({id:uid(),title:t,client:document.getElementById('r-client').value,due:document.getElementById('r-due').value,priority:document.getElementById('r-priority').value,done:false});
+  save();closeModal();renderReminders();renderStats();
+}
+function toggleRem(id,v){const r=DB.reminders.find(x=>x.id===id);if(r){r.done=v;save();renderReminders();renderStats();}}
+function delReminder(id){DB.reminders=DB.reminders.filter(x=>x.id!==id);save();renderReminders();renderStats();}
+
+load();
+</script>
